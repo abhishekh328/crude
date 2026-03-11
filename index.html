@@ -3,331 +3,199 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MCX Crude Strategy — High Visibility Calculator</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto+Mono:wght@400;600&display=swap" rel="stylesheet">
+<title>MCX Crude — Portrait Optimized</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f8fafc;
-    --surface: #ffffff;
-    --border: #e2e8f0;
-    --text-main: #0f172a;
-    --text-muted: #64748b;
-    --accent: #2563eb;
-    --green: #059669;
-    --red: #dc2626;
-    --mono: 'Roboto Mono', monospace;
-    --sans: 'Inter', sans-serif;
+    --bg: #f8fafc; --surf: #ffffff; --bord: #e2e8f0; --text: #0f172a; --mute: #64748b;
+    --acc: #2563eb; --up: #059669; --dn: #dc2626;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a; --surf: #1e293b; --bord: #334155; --text: #f1f5f9; --mute: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 8px; font-size: 13px; }
+
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 2px solid var(--acc); padding-bottom: 6px; }
+  h1 { font-size: 16px; letter-spacing: -0.5px; }
+  .theme-btn { background: var(--surf); border: 1px solid var(--bord); color: var(--text); padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; }
+
+  .settings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; }
+  .field { display: flex; flex-direction: column; }
+  .field label { font-size: 8px; color: var(--mute); font-weight: 700; text-transform: uppercase; margin-bottom: 2px; }
+  .field input { border: 1px solid var(--bord); padding: 4px; border-radius: 4px; font-size: 11px; background: var(--surf); color: var(--text); width: 100%; }
+
+  .table-box { width: 100%; background: var(--surf); border-radius: 6px; border: 1px solid var(--bord); margin-bottom: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { font-size: 8px; color: var(--mute); padding: 6px 2px; text-align: left; border-bottom: 1px solid var(--bord); background: rgba(0,0,0,0.02); }
+  td { padding: 4px 2px; border-bottom: 1px dotted var(--bord); }
+
+  select, .row-input { 
+    width: 100%; border: 1px solid var(--bord); border-radius: 3px; padding: 4px 1px; 
+    font-size: 11px; font-family: 'Roboto Mono', monospace; background: var(--surf); color: var(--text); 
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text-main);
-    font-family: var(--sans);
-    padding: 32px 20px;
-    line-height: 1.5;
-  }
+  .c-type { width: 18%; } .c-strk { width: 22%; } .c-dir { width: 12%; } .c-lots { width: 14%; } .c-avg { width: 22%; } .c-del { width: 12%; text-align: center; }
+  .btn-del { color: var(--dn); font-weight: bold; background: none; border: none; font-size: 14px; }
 
-  header {
-    max-width: 1000px;
-    margin: 0 auto 32px;
-    border-bottom: 2px solid var(--accent);
-    padding-bottom: 16px;
-  }
-  h1 { font-size: 28px; font-weight: 700; color: var(--text-main); }
-  h1 span { color: var(--accent); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 8px; }
+  .btn { padding: 8px; border-radius: 4px; font-weight: 700; font-size: 11px; border: none; cursor: pointer; }
+  .b-add { background: var(--acc); color: white; } .b-sav { background: var(--up); color: white; } .b-clr { background: var(--dn); color: white; }
+  .b-run { background: var(--text); color: var(--bg); width: 100%; padding: 12px; margin-bottom: 12px; }
 
-  .settings-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 24px;
-    border-radius: 8px;
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-bottom: 32px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-  }
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .card { background: var(--surf); padding: 8px; border-radius: 6px; border-left: 3px solid var(--acc); }
+  .card label { font-size: 8px; color: var(--mute); text-transform: uppercase; font-weight: 700; }
+  .card span { display: block; font-family: 'Roboto Mono', monospace; font-weight: 700; font-size: 12px; }
+  .be-card { grid-column: span 2; border-left-color: var(--acc); }
 
-  .field-group { display: flex; flex-direction: column; gap: 6px; }
-  label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-  input, select {
-    border: 1px solid var(--border);
-    padding: 10px 12px;
-    border-radius: 6px;
-    font-family: var(--mono);
-    font-size: 14px;
-    background: #fff;
-    color: var(--text-main);
-  }
-  input:focus, select:focus { border-color: var(--accent); outline: none; }
+  .chart-box { background: var(--surf); border: 1px solid var(--bord); border-radius: 6px; padding: 4px; height: 200px; margin-bottom: 12px; }
 
-  .section-title { font-size: 14px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
-  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-
-  table { width: 100%; border-collapse: collapse; margin-bottom: 16px; background: var(--surface); border-radius: 8px; overflow: hidden; }
-  th { text-align: left; padding: 12px 16px; font-size: 11px; color: var(--text-muted); background: #f1f5f9; border-bottom: 1px solid var(--border); }
-  td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
-
-  .btn-add { background: #fff; border: 1.5px dashed var(--accent); color: var(--accent); padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; margin-bottom: 32px; }
-  .btn-add:hover { background: #eff6ff; }
-
-  .btn-calc { background: var(--accent); color: #fff; border: none; padding: 16px; border-radius: 8px; font-size: 16px; font-weight: 700; width: 100%; cursor: pointer; margin-bottom: 40px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-
-  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
-  .summary-card { background: #fff; border: 1px solid var(--border); padding: 20px; border-radius: 8px; border-top: 4px solid var(--border); }
-  .summary-card.profit { border-top-color: var(--green); }
-  .summary-card.loss { border-top-color: var(--red); }
-  .summary-card.accent { border-top-color: var(--accent); }
-  .val { font-family: var(--mono); font-size: 20px; font-weight: 700; display: block; margin-top: 4px; }
-
-  .pnl-table tr.profit-row td:nth-child(3) { color: var(--green); font-weight: 600; }
-  .pnl-table tr.loss-row td:nth-child(3) { color: var(--red); font-weight: 600; }
-  
-  .chart-container { background: #fff; border: 1px solid var(--border); padding: 24px; border-radius: 8px; }
-
-  .btn-remove { color: var(--text-muted); background: none; border: none; font-size: 18px; cursor: pointer; }
-  .btn-remove:hover { color: var(--red); }
+  /* PAYOFF TABLE */
+  .pnl-table-box { max-height: 250px; overflow-y: auto; background: var(--surf); border: 1px solid var(--bord); border-radius: 6px; }
+  .pnl-table { font-family: 'Roboto Mono', monospace; font-size: 11px; width: 100%; border-collapse: collapse; }
+  .pnl-table th { position: sticky; top: 0; z-index: 5; }
+  .pnl-table td { padding: 6px 8px; }
+  .txt-up { color: var(--up); font-weight: bold; }
+  .txt-dn { color: var(--dn); font-weight: bold; }
 </style>
 </head>
-<body>
+<body data-theme="light">
 
 <header>
   <h1>CRUDE OIL <span>STRATEGY ANALYZER - <i>By <a href="mailto:abhishekh328@gmail.com">Abhishek</a> </i></span></h1>
+  <button class="theme-btn" onclick="toggleTheme()">DARK</button>
 </header>
 
-<div class="settings-card">
-  <div class="field-group">
-    <label>Lot Size</label>
-    <input type="number" id="lotSize" value="100">
-  </div>
-  <div class="field-group">
-    <label>Step</label>
-    <input type="number" id="priceStep" value="250">
-  </div>
-  <div class="field-group">
-    <label>Range From</label>
-    <input type="number" id="rangeFrom" value="5000">
-  </div>
-  <div class="field-group">
-    <label>Range To</label>
-    <input type="number" id="rangeTo" value="12000">
-  </div>
+<div class="settings">
+  <div class="field"><label>Lot</label><input type="number" id="lotSize" value="100"></div>
+  <div class="field"><label>Step</label><input type="number" id="priceStep" value="250"></div>
+  <div class="field"><label>From</label><input type="number" id="rangeFrom" value="5000"></div>
+  <div class="field"><label>To</label><input type="number" id="rangeTo" value="12000"></div>
 </div>
 
-<div class="section-title">Active Positions</div>
-<table>
-  <thead>
-    <tr>
-      <th>INSTRUMENT</th>
-      <th>STRIKE / ENTRY</th>
-      <th>DIRECTION</th>
-      <th>LOTS</th>
-      <th>AVG PRICE</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody id="posBody"></tbody>
-</table>
+<div class="table-box">
+  <table>
+    <thead>
+      <tr><th class="c-type">TYPE</th><th class="c-strk">STRIKE</th><th class="c-dir">D</th><th class="c-lots">L</th><th class="c-avg">PRICE</th><th class="c-del"></th></tr>
+    </thead>
+    <tbody id="posBody"></tbody>
+  </table>
+</div>
 
-<button class="btn-add" onclick="addRow()">+ ADD INSTRUMENT</button>
-<button class="btn-calc" onclick="calculate()">RUN SIMULATION</button>
+<div class="actions">
+  <button class="btn b-add" onclick="addRow()">ADD</button>
+  <button class="btn b-sav" onclick="save()">SAVE</button>
+  <button class="btn b-clr" onclick="clearAll()">CLEAR</button>
+</div>
+
+<button class="btn b-run" onclick="calculate()">CALCULATE PAYOFF</button>
 
 <div id="results" style="display:none">
-  <div class="summary-grid" id="summaryGrid"></div>
-  
-  <div class="section-title">Payoff Table</div>
-  <table class="pnl-table">
-    <thead>
-      <tr>
-        <th>UNDERLYING PRICE</th>
-        <th>POINTS P&L</th>
-        <th>TOTAL P&L (₹)</th>
-        <th>STATUS</th>
-      </tr>
-    </thead>
-    <tbody id="pnlBody"></tbody>
-  </table>
-
-  <div class="section-title">Visual Payoff (Dashed lines indicate Future Entry)</div>
-  <div class="chart-container">
-    <canvas id="pnlChart" height="120"></canvas>
+  <div class="results-grid">
+    <div class="card" style="border-color:var(--up)"><label>MAX PRO</label><span id="maxP" style="color:var(--up)"></span></div>
+    <div class="card" style="border-color:var(--dn)"><label>MAX LOS</label><span id="maxL" style="color:var(--dn)"></span></div>
+    <div class="card be-card"><label>BREAKEVEN POINTS</label><span id="bePoints" style="font-size:11px"></span></div>
+  </div>
+  <div class="chart-box"><canvas id="pnlChart"></canvas></div>
+  <div class="pnl-table-box">
+    <table class="pnl-table">
+      <thead><tr><th>PRICE</th><th>P&L (₹)</th><th>STATUS</th></tr></thead>
+      <tbody id="payoffTableBody"></tbody>
+    </table>
   </div>
 </div>
 
 <script>
-let rowId = 0;
-let currentPositions = [];
+let rowId = 0; let currentTheme = 'light'; let chartObj = null;
+
+function toggleTheme() {
+  currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+  document.body.setAttribute('data-theme', currentTheme);
+  if (chartObj) calculate();
+}
 
 function addRow(data) {
   const id = rowId++;
-  const d = data || { strike: 8000, type: 'CE', pos: 'short', lots: 1, avg: 150 };
-  
-  // Generate Strike Dropdown Options
-  let strikeOptions = '';
-  for (let s = 5000; s <= 12000; s += 100) {
-    strikeOptions += `<option value="${s}" ${s === d.strike ? 'selected' : ''}>${s}</option>`;
-  }
-
+  const d = data || { strike: 8000, type: 'Fut', pos: 'long', lots: 1, avg: 8000 };
+  let strikes = '';
+  for (let s = 5000; s <= 12000; s += 100) strikes += `<option value="${s}" ${s == d.strike ? 'selected' : ''}>${s}</option>`;
   const tr = document.createElement('tr');
-  tr.id = `row_${id}`;
-  tr.innerHTML = `
-    <td>
-      <select id="t${id}">
-        <option value="CE" ${d.type==='CE'?'selected':''}>CE (Call)</option>
-        <option value="PE" ${d.type==='PE'?'selected':''}>PE (Put)</option>
-        <option value="FUT" ${d.type==='FUT'?'selected':''}>FUT (Future)</option>
-      </select>
-    </td>
-    <td>
-      <select id="s${id}" style="width:100px">
-        ${strikeOptions}
-      </select>
-    </td>
-    <td>
-      <select id="p${id}">
-        <option value="short" ${d.pos==='short'?'selected':''}>SELL / SHORT</option>
-        <option value="long" ${d.pos==='long'?'selected':''}>BUY / LONG</option>
-      </select>
-    </td>
-    <td><input type="number" id="l${id}" value="${d.lots}" style="width:70px"></td>
-    <td><input type="number" id="a${id}" value="${d.avg}" step="0.05"></td>
-    <td><button class="btn-remove" onclick="removeRow(${id})">✕</button></td>
-  `;
+  tr.id = `r_${id}`;
+  tr.innerHTML = `<td class="c-type"><select id="t${id}"><option value="CE" ${d.type==='CE'?'selected':''}>CE</option><option value="PE" ${d.type==='PE'?'selected':''}>PE</option><option value="Fut" ${d.type==='Fut'?'selected':''}>Fut</option></select></td><td class="c-strk"><select id="s${id}">${strikes}</select></td><td class="c-dir"><select id="p${id}"><option value="long" ${d.pos==='long'?'selected':''}>B</option><option value="short" ${d.pos==='short'?'selected':''}>S</option></select></td><td class="c-lots"><input type="number" id="l${id}" value="${d.lots}" class="row-input"></td><td class="c-avg"><input type="number" id="a${id}" value="${d.avg}" class="row-input"></td><td class="c-del"><button class="btn-del" onclick="removeRow(${id})">✕</button></td>`;
   document.getElementById('posBody').appendChild(tr);
 }
 
-function removeRow(id) { document.getElementById(`row_${id}`).remove(); }
+function removeRow(id) { document.getElementById(`r_${id}`).remove(); }
+function clearAll() { if(confirm("Clear?")) { document.getElementById('posBody').innerHTML = ''; save(); addRow(); } }
+
+function save() {
+  const config = { s: { l: document.getElementById('lotSize').value, f: document.getElementById('rangeFrom').value, t: document.getElementById('rangeTo').value }, p: [] };
+  document.querySelectorAll('#posBody tr').forEach(tr => {
+    const id = tr.id.split('_')[1];
+    config.p.push({ t: document.getElementById('t'+id).value, s: document.getElementById('s'+id).value, d: document.getElementById('p'+id).value, l: document.getElementById('l'+id).value, a: document.getElementById('a'+id).value });
+  });
+  localStorage.setItem('crude_v3', JSON.stringify(config));
+}
 
 function calculate() {
   const lotSize = parseFloat(document.getElementById('lotSize').value);
-  const step = parseFloat(document.getElementById('priceStep').value);
   const from = parseFloat(document.getElementById('rangeFrom').value);
   const to = parseFloat(document.getElementById('rangeTo').value);
-  
-  const rows = document.querySelectorAll('#posBody tr');
-  currentPositions = [];
-  rows.forEach(tr => {
+  const step = parseFloat(document.getElementById('priceStep').value);
+  const positions = [];
+  document.querySelectorAll('#posBody tr').forEach(tr => {
     const id = tr.id.split('_')[1];
-    currentPositions.push({
-      type: document.getElementById('t'+id).value,
-      strike: parseFloat(document.getElementById('s'+id).value),
-      pos: document.getElementById('p'+id).value,
-      lots: parseInt(document.getElementById('l'+id).value),
-      avg: parseFloat(document.getElementById('a'+id).value)
-    });
+    positions.push({ t: document.getElementById('t'+id).value, s: parseFloat(document.getElementById('s'+id).value), d: document.getElementById('p'+id).value, l: parseInt(document.getElementById('l'+id).value), a: parseFloat(document.getElementById('a'+id).value) });
   });
 
-  const pnlData = [];
+  const data = [];
   for (let px = from; px <= to; px += step) {
-    let totalPnl = 0;
-    let totalPts = 0;
-    currentPositions.forEach(p => {
-      let payoff = 0;
-      const isLong = p.pos === 'long';
-      if (p.type === 'FUT') payoff = isLong ? (px - p.avg) : (p.avg - px);
-      else if (p.type === 'CE') payoff = isLong ? (Math.max(0, px - p.strike) - p.avg) : (p.avg - Math.max(0, px - p.strike));
-      else if (p.type === 'PE') payoff = isLong ? (Math.max(0, p.strike - px) - p.avg) : (p.avg - Math.max(0, p.strike - px));
-      totalPts += payoff * p.lots;
-      totalPnl += payoff * p.lots * lotSize;
+    let total = 0;
+    positions.forEach(p => {
+      let payoff = 0; const isB = p.d === 'long';
+      if (p.t === 'Fut') payoff = isB ? (px - p.a) : (p.a - px);
+      else if (p.t === 'CE') payoff = isB ? (Math.max(0, px - p.s) - p.a) : (p.a - Math.max(0, px - p.s));
+      else payoff = isB ? (Math.max(0, p.s - px) - p.a) : (p.a - Math.max(0, p.s - px));
+      total += payoff * p.l * lotSize;
     });
-    pnlData.push({ price: px, pnl: totalPnl, pts: totalPts });
+    data.push({ x: px, y: total });
   }
-  renderResults(pnlData);
-}
 
-function renderResults(data) {
-  const maxPnl = Math.max(...data.map(d => d.pnl));
-  const minPnl = Math.min(...data.map(d => d.pnl));
-  document.getElementById('summaryGrid').innerHTML = `
-    <div class="summary-card profit"><label>Max Profit</label><span class="val" style="color:var(--green)">₹${maxPnl.toLocaleString('en-IN')}</span></div>
-    <div class="summary-card loss"><label>Max Loss</label><span class="val" style="color:var(--red)">₹${minPnl.toLocaleString('en-IN')}</span></div>
-    <div class="summary-card accent"><label>Range Status</label><span class="val" style="font-size:14px">${data[0].pnl > 0 ? 'Bullish Entry' : 'Bearish Entry'}</span></div>
-  `;
-  const body = document.getElementById('pnlBody');
-  body.innerHTML = '';
+  const bes = [];
+  for (let i = 0; i < data.length - 1; i++) if (data[i].y * data[i+1].y <= 0) bes.push("~" + data[i].x);
+  
+  document.getElementById('maxP').innerText = `₹${Math.round(Math.max(...data.map(d=>d.y))).toLocaleString()}`;
+  document.getElementById('maxL').innerText = `₹${Math.round(Math.min(...data.map(d=>d.y))).toLocaleString()}`;
+  document.getElementById('bePoints').innerText = bes.length ? bes.join(', ') : 'None';
+  
+  const tbody = document.getElementById('payoffTableBody');
+  tbody.innerHTML = '';
   data.forEach(d => {
-    body.innerHTML += `<tr class="${d.pnl >= 0 ? 'profit-row' : 'loss-row'}">
-      <td>₹${d.price.toLocaleString('en-IN')}</td><td>${d.pts.toFixed(1)}</td>
-      <td>₹${Math.round(d.pnl).toLocaleString('en-IN')}</td><td>${d.pnl >= 0 ? 'PROFIT' : 'LOSS'}</td>
-    </tr>`;
+    tbody.innerHTML += `<tr><td>${d.x}</td><td class="${d.y>=0?'txt-up':'txt-dn'}">₹${Math.round(d.y).toLocaleString()}</td><td>${d.y>=0?'PROFIT':'LOSS'}</td></tr>`;
   });
-  document.getElementById('results').style.display = 'block';
-  updateChart(data);
-}
 
-let chartObj = null;
-function updateChart(data) {
+  document.getElementById('results').style.display = 'block';
   const ctx = document.getElementById('pnlChart').getContext('2d');
   if (chartObj) chartObj.destroy();
-  
-  const futEntries = currentPositions.filter(p => p.type === 'FUT').map(p => p.avg);
-
-  const futPlugin = {
-    id: 'futLines',
-    afterDraw: (chart) => {
-      const {ctx, scales: {x, y}} = chart;
-      futEntries.forEach(price => {
-        const xPos = x.getPixelForValue(price);
-        if (xPos >= x.left && xPos <= x.right) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = '#2563eb';
-          ctx.setLineDash([6, 4]);
-          ctx.moveTo(xPos, y.top);
-          ctx.lineTo(xPos, y.bottom);
-          ctx.stroke();
-          ctx.fillStyle = '#2563eb';
-          ctx.font = 'bold 11px Inter';
-          ctx.fillText(`FUT ENTRY: ₹${price}`, xPos + 5, y.top + 20);
-          ctx.restore();
-        }
-      });
-      const yZero = y.getPixelForValue(0);
-      ctx.save();
-      ctx.beginPath();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = '#94a3b8';
-      ctx.moveTo(x.left, yZero);
-      ctx.lineTo(x.right, yZero);
-      ctx.stroke();
-      ctx.restore();
-    }
-  };
-
   chartObj = new Chart(ctx, {
     type: 'line',
-    plugins: [futPlugin],
-    data: {
-      labels: data.map(d => d.price),
-      datasets: [{
-        label: 'P&L',
-        data: data.map(d => d.pnl),
-        borderColor: '#0f172a',
-        borderWidth: 3,
-        pointRadius: 0,
-        fill: { target: 'origin', above: 'rgba(5, 150, 105, 0.1)', below: 'rgba(220, 38, 38, 0.1)' },
-        tension: 0.2
-      }]
-    },
-    options: {
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { type: 'linear', position: 'bottom', grid: { display: false } },
-        y: { ticks: { callback: v => '₹' + v/1000 + 'k' } }
-      }
-    }
+    data: { labels: data.map(d=>d.x), datasets: [{ data: data.map(d=>d.y), borderColor: currentTheme==='light'?'#0f172a':'#f1f5f9', borderWidth: 2, pointRadius: 0, fill: {target:'origin', above:'rgba(5,150,105,0.2)', below:'rgba(220,38,38,0.2)'}, tension: 0.3 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 8 }, color: currentTheme==='light'?'#64748b':'#94a3b8' } }, y: { ticks: { font: { size: 8 }, color: currentTheme==='light'?'#64748b':'#94a3b8', callback: v => '₹'+v/1000+'k' } } } }
   });
 }
 
-const script = document.createElement('script');
-script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
-script.onload = () => {
-  addRow({ strike: 7000, type: 'FUT', pos: 'long', lots: 1, avg: 7000 });
-  addRow({ strike: 8500, type: 'CE', pos: 'short', lots: 1, avg: 120 });
+const sc = document.createElement('script');
+sc.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+sc.onload = () => {
+  const saved = localStorage.getItem('crude_v3');
+  if (saved) {
+    const c = JSON.parse(saved);
+    document.getElementById('lotSize').value = c.s.l; document.getElementById('rangeFrom').value = c.s.f; document.getElementById('rangeTo').value = c.s.t;
+    c.p.forEach(p => addRow({ type: p.t, strike: p.s, pos: p.d, lots: p.l, avg: p.a }));
+  } else { addRow(); }
 };
-document.head.appendChild(script);
+document.head.appendChild(sc);
 </script>
 </body>
 </html>
